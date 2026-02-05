@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm ảo: Sự điện li (Khớp 100%)</title>
+    <style>
+        :root {
+            --glass-color: rgba(255, 255, 255, 0.2);
+            --water-color: #e0f7fa;
+            --positive-color: #4cd137;
+            --negative-color: #e84118;
+            --electrode-color: #7f8c8d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #f5f6fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 550px;
+            position: relative;
+        }
+
+        h2 { color: #2c3e50; margin-bottom: 20px; }
+
+        .lab-space {
+            position: relative;
+            height: 500px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Ổ điện bên trái */
+        .plug {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            width: 50px;
+            height: 40px;
+            background: #2d3436;
+            border-radius: 5px;
+            z-index: 10;
+        }
+
+        /* Bóng đèn */
+        .bulb-container {
+            position: absolute;
+            top: -10px;
+            right: 60px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bulb {
+            width: 65px;
+            height: 65px;
+            background: #dfe6e9;
+            border-radius: 50% 50% 40% 40%;
+            border: 2px solid #636e72;
+            transition: 0.5s;
+        }
+
+        .bulb-base {
+            width: 30px;
+            height: 18px;
+            background: #b2bec3;
+            border-radius: 0 0 5px 5px;
+        }
+
+        /* Đèn cầu vồng */
+        @keyframes rainbow-glow {
+            0% { background: #ff0000; box-shadow: 0 0 50px #ff0000; }
+            20% { background: #ffff00; box-shadow: 0 0 50px #ffff00; }
+            40% { background: #00ff00; box-shadow: 0 0 50px #00ff00; }
+            60% { background: #0000ff; box-shadow: 0 0 50px #0000ff; }
+            80% { background: #ff00ff; box-shadow: 0 0 50px #ff00ff; }
+            100% { background: #ff0000; box-shadow: 0 0 50px #ff0000; }
+        }
+        .bulb.on { animation: rainbow-glow 2s linear infinite; border-color: white; }
+
+        /* Dây điện SVG */
+        .wire-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .wire-path { fill: none; stroke: #2d3436; stroke-width: 3; stroke-linecap: round; }
+
+        /* Cốc thí nghiệm */
+        .beaker {
+            position: absolute;
+            bottom: 10px;
+            width: 260px;
+            height: 240px;
+            border: 4px solid #7f8c8d;
+            border-top: none;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            background: var(--water-color);
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        /* Điện cực - HIỆN RÕ 2 MẢNH TỪ ĐẦU */
+        .electrodes-container {
+            position: absolute;
+            top: 10px; /* BAN ĐẦU TREO CAO HẲN */
+            width: 180px;
+            display: flex;
+            justify-content: space-between;
+            transition: top 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            z-index: 4;
+        }
+
+        .electrode {
+            width: 45px;
+            height: 180px;
+            background: var(--electrode-color);
+            border: 2px solid #2d3436;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            padding-top: 10px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Ion */
+        .ion {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 7;
+        }
+        .ion.pos { background: var(--positive-color); box-shadow: 0 0 10px var(--positive-color); }
+        .ion.neg { background: var(--negative-color); box-shadow: 0 0 10px var(--negative-color); }
+
+        /* Điều khiển */
+        .controls { margin-top: 20px; }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            background: #0984e3;
+            transition: 0.3s;
+        }
+        button:hover { background: #074b81; }
+        button:disabled { background: #b2bec3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Mô phỏng Thí nghiệm Điện li</h2>
+
+        <div class="lab-space" id="lab">
+            <div class="plug"></div>
+
+            <svg class="wire-svg">
+                <!-- Dây ổ điện -> Cực âm -->
+                <path id="wire-left" class="wire-path" d="" />
+                <!-- Dây ổ điện -> Đáy đèn -->
+                <path id="wire-to-bulb" class="wire-path" d="" />
+                <!-- Dây đáy đèn -> Cực dương -->
+                <path id="wire-right" class="wire-path" d="" />
+            </svg>
+
+            <div class="bulb-container">
+                <div id="bulb" class="bulb"></div>
+                <div class="bulb-base" id="bulb-base"></div>
+            </div>
+
+            <!-- Điện cực luôn hiện rõ -->
+            <div id="electrodes" class="electrodes-container">
+                <div class="electrode">−</div>
+                <div class="electrode">+</div>
+            </div>
+
+            <div class="beaker" id="beaker"></div>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" onclick="startExperiment()">Nhúng điện cực</button>
+            <button onclick="location.reload()" style="background: #7f8c8d; margin-left: 10px;">Làm mới</button>
+        </div>
+    </div>
+
+<script>
+    const beaker = document.getElementById('beaker');
+    const startBtn = document.getElementById('startBtn');
+    const bulb = document.getElementById('bulb');
+    const electrodes = document.getElementById('electrodes');
+    const wireLeft = document.getElementById('wire-left');
+    const wireToBulb = document.getElementById('wire-to-bulb');
+    const wireRight = document.getElementById('wire-right');
+
+    const ions = [];
+    let isWorking = false;
+
+    function initIons() {
+        for (let i = 0; i < 14; i++) {
+            const isPos = i % 2 === 0;
+            const el = document.createElement('div');
+            el.className = `ion ${isPos ? 'pos' : 'neg'}`;
+            el.innerText = isPos ? '+' : '−';
+            
+            const ion = {
+                el: el,
+                type: isPos ? 'pos' : 'neg',
+                x: Math.random() * 210 + 20,
+                y: Math.random() * 160 + 40,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2
+            };
+            beaker.appendChild(el);
+            ions.push(ion);
+        }
+    }
+
+    // Vẽ dây điện bám theo điện cực khi di chuyển
+    function updateWires() {
+        const labRect = document.getElementById('lab').getBoundingClientRect();
+        const elecRect = electrodes.getBoundingClientRect();
+        const relativeTop = elecRect.top - labRect.top;
+
+        // Tọa độ các điểm neo
+        const plugX = 45, plugY = 30; // Vị trí ổ điện
+        const bulbBottomX = 460, bulbBottomY = 70; // Đáy bóng đèn
+        const elecLeftX = 210, elecRightX = 345; // Đỉnh của 2 mảnh kim loại
+
+        // Cập nhật PATH của SVG
+        wireLeft.setAttribute('d', `M ${plugX} ${plugY} Q 100 ${relativeTop} ${elecLeftX} ${relativeTop}`);
+        wireToBulb.setAttribute('d', `M ${plugX} ${plugY} Q 250 10 ${bulbBottomX} ${bulbBottomY}`);
+        wireRight.setAttribute('d', `M ${bulbBottomX} ${bulbBottomY} Q 400 ${relativeTop} ${elecRightX} ${relativeTop}`);
+
+        requestAnimationFrame(updateWires);
+    }
+
+    function animateIons() {
+        ions.forEach(ion => {
+            if (!isWorking) {
+                // Chuyển động Brownian ngẫu nhiên
+                ion.x += ion.vx; ion.y += ion.vy;
+                if (ion.x < 10 || ion.x > 225) ion.vx *= -1;
+                if (ion.y < 10 || ion.y > 200) ion.vy *= -1;
+            } else {
+                // Lực điện trường: Ion Dương về phía cực Âm (trái), Ion Âm về phía cực Dương (phải)
+                let targetX = ion.type === 'pos' ? 25 : 190;
+                ion.x += (targetX - ion.x) * 0.02;
+                ion.y += (Math.random() - 0.5) * 1.2;
+            }
+            ion.el.style.transform = `translate(${ion.x}px, ${ion.y}px)`;
+        });
+        requestAnimationFrame(animateIons);
+    }
+
+    function startExperiment() {
+        startBtn.disabled = true;
+        // Nhúng điện cực xuống: top chuyển từ 10px xuống 165px
+        // Ở mức 165px, điện cực vào nước nhưng dây nối (ở đỉnh thanh) vẫn ở trên mặt nước
+        electrodes.style.top = "165px";
+
+        setTimeout(() => {
+            isWorking = true;
+            bulb.classList.add('on');
+        }, 1500);
+    }
+
+    initIons();
+    animateIons();
+    updateWires();
+</script>
+
+</body>
+</html>
